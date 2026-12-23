@@ -21,8 +21,8 @@ const pageUrl = `${siteUrl}/gpu-pricing`;
 const citation = `ComputeHub. “2026 GPU Cloud Pricing Index.” Snapshot ${PRICING_INDEX_AS_OF}. ${pageUrl}`;
 
 export const metadata: Metadata = {
-  title: "GPU Cloud Server Pricing Index 2026 — H100, A100, RTX 4090 $/hr Compared | ComputeHub",
-  description: "Compare on-demand GPU cloud server pricing across providers — H100, A100 and RTX 4090 hourly rates with source dates, methodology, and free CSV/JSON downloads.",
+  title: "Cloud GPU Server Pricing in Canada — $/hr Compared",
+  description: "Compare GPU server pricing and cloud GPU hourly rates (H100, A100, RTX 4090) for Canada and beyond — dated sources, methodology, free CSV/JSON. See the index.",
   alternates: { canonical: pageUrl },
   openGraph: {
     title: "2026 GPU Cloud Pricing Index",
