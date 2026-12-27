@@ -77,7 +77,7 @@ export function Footer() {
                 </div>
 
                 <div className="mt-12 pt-8 border-t border-cream-200 text-center homepage-small text-text-secondary">
-                    © 2026 ComputeHub. Open-source under the MIT License.
+                    © 2026 PARDPRO TECHNOLOGIES LTD. Open-source under the MIT License.
                 </div>
             </div>
         </footer>

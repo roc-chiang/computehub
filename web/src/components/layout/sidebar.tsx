@@ -199,7 +199,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                 <div className="flex items-center gap-3">
                     {mounted && <UserButtonWrapper />}
                     <div className="flex-1 text-sm text-text-secondary">
-                        © 2024 {platformName}
+                        © 2026 PARDPRO TECHNOLOGIES LTD.
                     </div>
                 </div>
             </div>
