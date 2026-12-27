@@ -66,6 +66,8 @@ logs/
 tmp/
 temp/
 *.tmp
+tsconfig.tsbuildinfo
+test_report_*.json
 
 # 测试覆盖率
 coverage/

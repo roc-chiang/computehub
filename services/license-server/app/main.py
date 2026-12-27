@@ -2,10 +2,25 @@
 License Verification Server - Main Application
 """
 
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.database import init_db
 from app.api import verify
+
+
+def get_cors_origins() -> list[str]:
+    """Resolve and validate allowed CORS origins from environment variables."""
+    environment = os.getenv("ENVIRONMENT", "development").strip().lower()
+    cors_origins = [
+        origin.strip()
+        for origin in os.getenv("CORS_ALLOWED_ORIGINS", "http://localhost:3000").split(",")
+        if origin.strip()
+    ]
+    if environment == "production" and (not cors_origins or "*" in cors_origins):
+        raise RuntimeError("CORS_ALLOWED_ORIGINS must contain explicit origins in production")
+    return cors_origins
+
 
 # Create FastAPI app
 app = FastAPI(
@@ -17,7 +32,7 @@ app = FastAPI(
 # CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # In production, restrict to specific origins
+    allow_origins=get_cors_origins(),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

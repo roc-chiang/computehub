@@ -2,6 +2,8 @@
 License verification API endpoints.
 """
 
+import hmac
+import os
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlmodel import Session, select
 from pydantic import BaseModel
@@ -131,6 +133,26 @@ async def verify_license(
         raise HTTPException(status_code=500, detail="Verification failed")
 
 
+DEFAULT_API_SECRET = "change-me-in-production"
+
+
+def _verify_api_secret(provided_secret: str) -> None:
+    """Validate admin API secret with constant-time comparison and production guard."""
+    environment = os.getenv("ENVIRONMENT", "development").strip().lower()
+    if environment == "production":
+        configured_secret = os.getenv("API_SECRET_KEY", "").strip()
+        if not configured_secret or configured_secret == DEFAULT_API_SECRET:
+            raise HTTPException(
+                status_code=500,
+                detail="API_SECRET_KEY must be configured with a non-default secret in production",
+            )
+    else:
+        configured_secret = os.getenv("API_SECRET_KEY", DEFAULT_API_SECRET)
+
+    if not configured_secret or not hmac.compare_digest(provided_secret, configured_secret):
+        raise HTTPException(status_code=403, detail="Invalid API secret")
+
+
 @router.post("/revoke", response_model=RevokeResponse)
 async def revoke_license(
     request_data: RevokeRequest,
@@ -141,13 +163,7 @@ async def revoke_license(
     
     Requires API secret key for authentication.
     """
-    # Verify API secret (simple authentication)
-    # In production, use proper authentication
-    import os
-    api_secret = os.getenv("API_SECRET_KEY", "change-me-in-production")
-    
-    if request_data.api_secret != api_secret:
-        raise HTTPException(status_code=403, detail="Invalid API secret")
+    _verify_api_secret(request_data.api_secret)
     
     license_key = request_data.license_key.strip().upper()
     

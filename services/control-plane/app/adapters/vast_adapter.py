@@ -12,7 +12,7 @@ class VastAdapter(ProviderAdapter):
     """
     
     def __init__(self, api_key: Optional[str] = None, config: Optional[Dict[str, Any]] = None):
-        self.api_key = api_key or settings.VAST_API_KEY
+        self.api_key = api_key or settings.VASTAI_API_KEY
         self.api_url = "https://console.vast.ai/api/v0"
         self.headers = {
             "Content-Type": "application/json",
@@ -34,7 +34,7 @@ class VastAdapter(ProviderAdapter):
         2. Rent the best (cheapest/verified) one.
         """
         if not self.api_key:
-            raise ValueError("VAST_API_KEY not configured")
+            raise ValueError("VASTAI_API_KEY not configured")
             
         # 1. Search for offers
         # Query format: URL encoded JSON string in 'q' parameter
@@ -124,7 +124,7 @@ class VastAdapter(ProviderAdapter):
         Get instance status by listing all instances and finding matching ID.
         """
         if not self.api_key:
-            raise ValueError("VAST_API_KEY not configured")
+            raise ValueError("VASTAI_API_KEY not configured")
         
         try:
             async with httpx.AsyncClient(timeout=30.0, follow_redirects=True) as client:
@@ -197,7 +197,7 @@ class VastAdapter(ProviderAdapter):
 
     async def delete_instance(self, instance_id: str) -> bool:
         if not self.api_key:
-            raise ValueError("VAST_API_KEY not configured")
+            raise ValueError("VASTAI_API_KEY not configured")
             
         try:
             async with httpx.AsyncClient(timeout=30.0, follow_redirects=True) as client:
@@ -209,7 +209,7 @@ class VastAdapter(ProviderAdapter):
 
     async def stop_instance(self, instance_id: str) -> bool:
         if not self.api_key:
-            raise ValueError("VAST_API_KEY not configured")
+            raise ValueError("VASTAI_API_KEY not configured")
         
         try:
             async with httpx.AsyncClient(timeout=30.0, follow_redirects=True) as client:
@@ -221,7 +221,7 @@ class VastAdapter(ProviderAdapter):
              
     async def start_instance(self, instance_id: str) -> bool:
         if not self.api_key:
-            raise ValueError("VAST_API_KEY not configured")
+            raise ValueError("VASTAI_API_KEY not configured")
         
         try:
             async with httpx.AsyncClient(timeout=30.0, follow_redirects=True) as client:
@@ -234,7 +234,7 @@ class VastAdapter(ProviderAdapter):
     async def restart_instance(self, instance_id: str) -> bool:
          # Vast allows reboot
         if not self.api_key:
-            raise ValueError("VAST_API_KEY not configured")
+            raise ValueError("VASTAI_API_KEY not configured")
         
         try:
             async with httpx.AsyncClient(timeout=30.0, follow_redirects=True) as client:
@@ -316,7 +316,7 @@ class VastAdapter(ProviderAdapter):
         }
         """
         if not self.api_key:
-            raise ValueError("VAST_API_KEY not configured")
+            raise ValueError("VASTAI_API_KEY not configured")
         
         # Convert GPU type to Vast.ai format
         vast_gpu_name = gpu_type.replace("RTX", "RTX ") if "RTX" in gpu_type and "RTX " not in gpu_type else gpu_type
