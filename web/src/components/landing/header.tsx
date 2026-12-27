@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Cpu, Menu, X } from "lucide-react";
+import { Cpu, Github, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
@@ -12,12 +12,14 @@ import { useSettings } from "@/contexts/settings-context";
 import { useAppAuth as useAuth } from "@/contexts/auth-context";
 
 const navigation = [
-    { name: "Features", href: "/#features" },
-    { name: "Pricing", href: "/#pricing" },
     { name: "GPU Pricing", href: "/gpu-pricing" },
+    { name: "Live Prices", href: "/gpu-prices" },
+    { name: "Pricing", href: "/pricing" },
     { name: "Docs", href: "/docs" },
     { name: "About", href: "/about" },
 ];
+
+const GITHUB_REPO_URL = "https://github.com/roc-chiang/computehub";
 
 export function LandingHeader() {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -32,18 +34,11 @@ export function LandingHeader() {
     }, []);
 
     const handleSmoothScroll = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-        // If clicking on a link to the current page (except home), go to home instead
-        if (pathname === href && href !== "/") {
-            e.preventDefault();
-            window.location.href = "/";
-            setMobileMenuOpen(false);
-            return;
-        }
-
         // Handle smooth scroll for anchor links on home page
         if (href.startsWith("/#")) {
             // If not on home page, let the link navigate normally
             if (pathname !== "/") {
+                setMobileMenuOpen(false);
                 return;
             }
 
@@ -54,7 +49,10 @@ export function LandingHeader() {
                 element.scrollIntoView({ behavior: "smooth" });
                 setMobileMenuOpen(false);
             }
+            return;
         }
+
+        setMobileMenuOpen(false);
     };
 
     return (
@@ -84,12 +82,22 @@ export function LandingHeader() {
                 </nav>
 
                 {/* Desktop Actions */}
-                <div className="hidden md:flex items-center gap-4">
+                <div className="hidden md:flex items-center gap-3">
+                    <Link
+                        href={GITHUB_REPO_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-md border border-cream-200 bg-cream-100/80 px-3 py-1.5 text-sm font-medium text-text-secondary hover:border-brand hover:text-brand transition-colors"
+                        aria-label="ComputeHub on GitHub"
+                    >
+                        <Github className="h-4 w-4" />
+                        <span>GitHub</span>
+                    </Link>
                     {mounted && isLoaded && (
                         <>
                             {!isSignedIn ? (
                                 <>
-                                    <Link href="/login" className="text-sm font-medium text-text-secondary hover:text-brand">
+                                    <Link href="/login" className="text-sm font-medium text-text-secondary hover:text-brand px-1">
                                         Log in
                                     </Link>
                                     <Link href="/login">
@@ -141,23 +149,34 @@ export function LandingHeader() {
 
                             {/* Mobile Actions */}
                             <div className="flex flex-col gap-3 pt-6 border-t border-cream-200">
+                                <Link
+                                    href={GITHUB_REPO_URL}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={() => setMobileMenuOpen(false)}
+                                >
+                                    <Button variant="outline" className="w-full border-cream-200 hover:bg-cream-50 gap-2">
+                                        <Github className="h-4 w-4" />
+                                        View on GitHub
+                                    </Button>
+                                </Link>
                                 {mounted && isLoaded && (
                                     <>
                                         {!isSignedIn ? (
                                             <>
-                                                <Link href="/login">
+                                                <Link href="/login" onClick={() => setMobileMenuOpen(false)}>
                                                     <Button variant="outline" className="w-full border-cream-200 hover:bg-cream-50">
                                                         Log in
                                                     </Button>
                                                 </Link>
-                                                <Link href="/login">
+                                                <Link href="/login" onClick={() => setMobileMenuOpen(false)}>
                                                     <Button className="w-full bg-brand text-white hover:bg-brand-dark">
                                                         Get Started
                                                     </Button>
                                                 </Link>
                                             </>
                                         ) : (
-                                            <Link href="/deploy">
+                                            <Link href="/deploy" onClick={() => setMobileMenuOpen(false)}>
                                                 <Button className="w-full bg-brand text-white hover:bg-brand-dark">
                                                     Dashboard
                                                 </Button>

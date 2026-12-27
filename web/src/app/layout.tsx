@@ -16,6 +16,20 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "https://computehub.pardpro.ca",
   },
+  openGraph: {
+    type: "website",
+    siteName: "ComputeHub",
+    title: "ComputeHub — Multi-Cloud GPU Server Pricing & Deployment Hub",
+    description:
+      "Open-source multi-cloud GPU management and 2026 GPU Cloud Pricing Index. Compare H200, H100, A100, L40S, and RTX 4090 pricing across RunPod, Vast.ai, Lambda, CoreWeave, AWS, and GCP.",
+    url: "https://computehub.pardpro.ca",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "ComputeHub — Multi-Cloud GPU Server Pricing & Deployment Hub",
+    description:
+      "Open-source multi-cloud GPU management & 2026 GPU Cloud Pricing Index across RunPod, Vast.ai, Lambda, CoreWeave, AWS, and GCP.",
+  },
 };
 
 import { ClerkProvider } from "@clerk/nextjs";
