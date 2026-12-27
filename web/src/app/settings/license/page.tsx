@@ -25,7 +25,7 @@ export default function LicensePage() {
         setActivating(true);
         setMessage(null);
 
-        const result = await activateLicense(licenseKey);
+        const result = await activateLicense(licenseKey.trim());
 
         if (result.success) {
             setMessage({ type: 'success', text: result.message });
@@ -162,14 +162,14 @@ export default function LicensePage() {
                             </label>
                             <Input
                                 id="license-key"
-                                placeholder="COMPUTEHUB-XXXX-XXXX-XXXX-XXXX"
+                                placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX or COMPUTEHUB-XXXX-XXXX-XXXX-XXXX"
                                 value={licenseKey}
                                 onChange={(e) => setLicenseKey(e.target.value.toUpperCase())}
                                 className="font-mono"
                                 disabled={activating}
                             />
                             <p className="text-xs text-muted-foreground">
-                                Enter your 25-character license key
+                                Enter your Gumroad license key (XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX) or ComputeHub key (COMPUTEHUB-XXXX-XXXX-XXXX-XXXX)
                             </p>
                         </div>
 
