@@ -28,6 +28,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     ...gpuPricingRoutes,
     {
+      url: `${baseUrl}/compare/runpod-vs-vastai`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/compare/h100-vs-a100`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
       url: `${baseUrl}/gpu-prices`,
       lastModified,
       changeFrequency: "daily",

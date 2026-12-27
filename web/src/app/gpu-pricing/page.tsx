@@ -266,6 +266,54 @@ export default function GPUCloudPricingIndex() {
                 );
               })}
             </div>
+
+            {/* Comparison Guides Strip */}
+            <div className="mt-8 border-t border-[#202522] pt-6">
+              <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6a706a]">
+                  Comparison Guides
+                </p>
+                <span className="text-xs text-[#626861]">
+                  Head-to-head cloud &amp; hardware breakdowns
+                </span>
+              </div>
+              <div className="grid gap-3 md:grid-cols-2">
+                <Link
+                  href="/compare/runpod-vs-vastai"
+                  className="group flex items-center justify-between gap-4 border border-[#202522] bg-[#faf7f0] p-4 transition-colors hover:bg-[#f5f2e9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                >
+                  <div>
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#5b2a68]">
+                      Provider Comparison
+                    </span>
+                    <h3 className="mt-0.5 text-base font-semibold text-[#202522] group-hover:text-[#5b2a68]">
+                      RunPod vs Vast.ai (2026)
+                    </h3>
+                    <p className="mt-1 text-xs leading-5 text-[#5c625e]">
+                      Fixed Community/Secure Cloud rate cards vs. dynamic P2P marketplace pricing, reliability, and APIs.
+                    </p>
+                  </div>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-[#6a706a] transition-transform group-hover:translate-x-0.5 group-hover:text-[#5b2a68]" />
+                </Link>
+                <Link
+                  href="/compare/h100-vs-a100"
+                  className="group flex items-center justify-between gap-4 border border-[#202522] bg-[#faf7f0] p-4 transition-colors hover:bg-[#f5f2e9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                >
+                  <div>
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#5b2a68]">
+                      Hardware Comparison
+                    </span>
+                    <h3 className="mt-0.5 text-base font-semibold text-[#202522] group-hover:text-[#5b2a68]">
+                      NVIDIA H100 vs A100 Pricing &amp; Performance
+                    </h3>
+                    <p className="mt-1 text-xs leading-5 text-[#5c625e]">
+                      Hopper 80GB HBM3 vs. Ampere 40/80GB HBM2e rates, FP8 Transformer Engine speedups, and monthly cost modeling.
+                    </p>
+                  </div>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-[#6a706a] transition-transform group-hover:translate-x-0.5 group-hover:text-[#5b2a68]" />
+                </Link>
+              </div>
+            </div>
           </div>
         </section>
 
