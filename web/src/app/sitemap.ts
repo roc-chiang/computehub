@@ -1,9 +1,17 @@
 import type { MetadataRoute } from "next";
+import { GPU_PROFILES } from "@/lib/gpu-pricing-index";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl =
     process.env.NEXT_PUBLIC_SITE_URL || "https://computehub.pardpro.ca";
   const lastModified = new Date("2026-12-27");
+
+  const gpuPricingRoutes: MetadataRoute.Sitemap = GPU_PROFILES.map((profile) => ({
+    url: `${baseUrl}/gpu-pricing/${profile.slug}`,
+    lastModified,
+    changeFrequency: "weekly",
+    priority: 0.9,
+  }));
 
   return [
     {
@@ -18,6 +26,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.95,
     },
+    ...gpuPricingRoutes,
     {
       url: `${baseUrl}/gpu-prices`,
       lastModified,
