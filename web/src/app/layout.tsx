@@ -7,8 +7,15 @@ const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://computehub.pardpro.ca"),
-  title: "ComputeHub",
-  description: "GPU Aggregation Platform",
+  title: {
+    default: "ComputeHub — Multi-Cloud GPU Server Pricing & Deployment Hub",
+    template: "%s | ComputeHub",
+  },
+  description:
+    "Compare live cloud GPU server pricing (NVIDIA H100, A100, RTX 4090, A6000), benchmark hourly costs, get instant GPU server quotes, and deploy across multi-cloud providers in Canada and worldwide.",
+  alternates: {
+    canonical: "https://computehub.pardpro.ca",
+  },
 };
 
 import { ClerkProvider } from "@clerk/nextjs";

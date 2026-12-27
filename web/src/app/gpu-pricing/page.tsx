@@ -21,16 +21,45 @@ const pageUrl = `${siteUrl}/gpu-pricing`;
 const citation = `ComputeHub. “2026 GPU Cloud Pricing Index.” Snapshot ${PRICING_INDEX_AS_OF}. ${pageUrl}`;
 
 export const metadata: Metadata = {
-  title: "Cloud GPU Server Pricing in Canada — $/hr Compared",
-  description: "Compare GPU server pricing and cloud GPU hourly rates (H100, A100, RTX 4090) for Canada and beyond — dated sources, methodology, free CSV/JSON. See the index.",
+  title: {
+    absolute: "Cloud GPU Server Pricing & Quotes in Canada (2026): H100, A100 $/hr | ComputeHub",
+  },
+  description:
+    "Compare 2026 cloud GPU server pricing and hourly quotes (NVIDIA H100, A100 40GB/80GB, RTX 4090, A6000) for Canada and beyond — dated sources, methodology, and free CSV/JSON downloads.",
+  keywords: [
+    "gpu server pricing",
+    "gpu server quote",
+    "cloud gpu server pricing",
+    "gpu server cost",
+    "gpu price index",
+    "nvidia a100 vs h100 price",
+    "gpu cloud canada",
+    "cloud gpu pricing comparison",
+  ],
   alternates: { canonical: pageUrl },
   openGraph: {
-    title: "2026 GPU Cloud Pricing Index",
-    description: "Public GPU-hour prices normalized into one citation-ready dataset.",
+    title: "GPU Server Pricing & Cloud Cost Index (2026): H100, A100 Quotes",
+    description:
+      "Compare verified on-demand cloud GPU server pricing (H100, A100, A6000) per GPU-hour with CSV/JSON downloads and instant quote tools.",
     type: "article",
     url: pageUrl,
   },
 };
+
+const pricingFaqs = [
+  {
+    q: "How much does a cloud GPU server cost per hour in 2026?",
+    a: "On-demand cloud GPU server pricing typically starts under $1.00/GPU-hour for inference cards (such as RTX 4090 or A6000) and ranges from ~$1.50 to $3.99+/GPU-hour for NVIDIA A100 80GB and H100 80GB instances depending on provider, interconnect, and region.",
+  },
+  {
+    q: "How does NVIDIA A100 vs H100 cloud pricing compare?",
+    a: "NVIDIA A100 (40GB/80GB) instances generally cost 30%–50% less per hour than H100 80GB SXM/PCIe instances, making A100 cost-effective for fine-tuning and mid-size inference while H100 delivers faster FP8 training throughput per dollar at scale.",
+  },
+  {
+    q: "How can I get a multi-cloud GPU server quote or compare Canada availability?",
+    a: "Use this verified 2026 GPU Cloud Pricing Index to benchmark baseline hourly rates, or open ComputeHub's live GPU Prices dashboard (/gpu-prices) to filter real-time availability, estimate monthly server quotes, and deploy across clouds.",
+  },
+];
 
 const formatPrice = (price: number) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2 }).format(price);
@@ -43,17 +72,51 @@ const notes = [
 ];
 
 export default function GPUCloudPricingIndex() {
-  const dataset = {
+  const structuredData = {
     "@context": "https://schema.org",
-    "@type": "Dataset",
-    name: "2026 GPU Cloud Pricing Index",
-    description: "Public on-demand GPU cloud prices normalized to USD per GPU-hour.",
-    url: pageUrl,
-    dateModified: PRICING_INDEX_AS_OF,
-    creator: { "@type": "Organization", name: "ComputeHub" },
-    distribution: [
-      { "@type": "DataDownload", encodingFormat: "text/csv", contentUrl: `${siteUrl}/data/gpu-cloud-pricing-index-2026.csv` },
-      { "@type": "DataDownload", encodingFormat: "application/json", contentUrl: `${siteUrl}/data/gpu-cloud-pricing-index-2026.json` },
+    "@graph": [
+      {
+        "@type": "Dataset",
+        "@id": `${pageUrl}#dataset`,
+        name: "2026 GPU Cloud Pricing Index",
+        description:
+          "Public on-demand cloud GPU server pricing normalized to USD per GPU-hour for NVIDIA H100, A100, and A6000.",
+        url: pageUrl,
+        dateModified: PRICING_INDEX_AS_OF,
+        creator: { "@type": "Organization", name: "ComputeHub", url: siteUrl },
+        distribution: [
+          {
+            "@type": "DataDownload",
+            encodingFormat: "text/csv",
+            contentUrl: `${siteUrl}/data/gpu-cloud-pricing-index-2026.csv`,
+          },
+          {
+            "@type": "DataDownload",
+            encodingFormat: "application/json",
+            contentUrl: `${siteUrl}/data/gpu-cloud-pricing-index-2026.json`,
+          },
+        ],
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${pageUrl}#breadcrumbs`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "ComputeHub", item: siteUrl },
+          { "@type": "ListItem", position: 2, name: "GPU Server Pricing Index", item: pageUrl },
+        ],
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${pageUrl}#faq`,
+        mainEntity: pricingFaqs.map((item) => ({
+          "@type": "Question",
+          name: item.q,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: item.a,
+          },
+        })),
+      },
     ],
   };
 
@@ -163,6 +226,25 @@ export default function GPUCloudPricingIndex() {
           </div>
         </section>
 
+        <section className="border-t border-[#bbb5a8] px-5 py-12 md:px-10 md:py-14">
+          <div className="mx-auto grid max-w-7xl gap-8 font-[family-name:var(--font-index-sans)] lg:grid-cols-[17rem_1fr]">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6a706a]">Pricing FAQ</p>
+              <h2 className="mt-3 font-[family-name:var(--font-index-display)] text-3xl leading-tight tracking-[-0.02em]">
+                GPU Server Cost &amp; Quote Questions
+              </h2>
+            </div>
+            <div className="divide-y divide-[#bbb5a8] border-y border-[#202522]">
+              {pricingFaqs.map((item) => (
+                <div key={item.q} className="py-5">
+                  <h3 className="text-base font-semibold text-[#202522]">{item.q}</h3>
+                  <p className="mt-2 text-sm leading-6 text-[#4f5650]">{item.a}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
         <section className="px-5 py-12 md:px-10 md:py-14">
           <div className="mx-auto grid max-w-7xl gap-8 font-[family-name:var(--font-index-sans)] lg:grid-cols-[17rem_1fr]">
             <div>
@@ -172,13 +254,13 @@ export default function GPUCloudPricingIndex() {
             <div className="border-l-2 border-[#202522] pl-5 sm:pl-7">
               <blockquote className="max-w-3xl text-lg leading-8 text-[#333a35]">{citation}</blockquote>
               <p className="mt-5 text-sm leading-6 text-[#626861]">
-                For current availability rather than a fixed citation, use the operational <Link href="/gpu-prices" className="font-semibold text-[#5b2a68] underline underline-offset-4">GPU Prices dashboard</Link>.
+                For live availability and instant GPU server quotes rather than a fixed citation, use the operational <Link href="/gpu-prices" className="font-semibold text-[#5b2a68] underline underline-offset-4">Live GPU Prices Dashboard</Link>.
               </p>
             </div>
           </div>
         </section>
 
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(dataset) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
       </main>
       <Footer />
     </div>

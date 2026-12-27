@@ -1,4 +1,12 @@
+import type { Metadata } from "next";
 import { Sidebar } from "@/components/layout/sidebar";
+
+export const metadata: Metadata = {
+    robots: {
+        index: false,
+        follow: false,
+    },
+};
 
 export default function DeployLayout({
     children,
