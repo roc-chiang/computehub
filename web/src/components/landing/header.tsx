@@ -9,7 +9,7 @@ import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/s
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import { cn } from "@/lib/utils";
 import { useSettings } from "@/contexts/settings-context";
-import { useAuth } from "@clerk/nextjs";
+import { useAppAuth as useAuth } from "@/contexts/auth-context";
 
 const navigation = [
     { name: "Features", href: "/#features" },

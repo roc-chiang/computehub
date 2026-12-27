@@ -14,7 +14,7 @@ import {
     deleteDeployment,
     type Deployment
 } from "@/lib/api";
-import { useAuth } from "@clerk/nextjs";
+import { useAppAuth as useAuth } from "@/contexts/auth-context";
 import { setAuthToken } from "@/lib/api";
 import { DeploymentOverview } from "@/components/deploy/deployment-overview";
 import { ConnectionGuide } from "@/components/deploy/connection-guide";

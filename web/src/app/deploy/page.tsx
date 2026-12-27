@@ -25,7 +25,7 @@ import {
     AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
-import { useAuth } from "@clerk/nextjs";
+import { useAppAuth as useAuth } from "@/contexts/auth-context";
 import { setAuthToken } from "@/lib/api";
 
 export default function Dashboard() {

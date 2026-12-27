@@ -1,6 +1,7 @@
 # ComputeHub
 
 [![Demo](https://img.shields.io/badge/Demo-Live-success?style=for-the-badge&logo=vercel)](https://computehub.pardpro.ca)
+[![CI](https://github.com/roc-chiang/computehub/actions/workflows/ci.yml/badge.svg)](https://github.com/roc-chiang/computehub/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
 [![PRO](https://img.shields.io/badge/PRO-$49_Lifetime-gold?style=for-the-badge)](https://computehub.pardpro.ca/pricing)
 
@@ -16,12 +17,15 @@ ComputeHub is an **open-source, self-hosted platform** that helps you manage GPU
 
 ### Key Features
 
-- 🔍 **Multi-Provider Support** - Deploy GPUs on RunPod, Vast.ai, and more
-- 💰 **Price Comparison** - Find the cheapest GPU across providers
-- 🎛️ **Unified Dashboard** - Manage all instances in one place
-- 🤖 **Automation** (Pro) - Auto-restart, cost limits, smart scheduling
-- 📊 **Real-time Monitoring** - GPU metrics, logs, and performance charts
-- 🔐 **Self-Hosted** - Your data stays on your servers
+- 🔍 **Multi-Provider Support** - Deploy GPUs on RunPod, Vast.ai, and Local (mock) via pluggable adapters
+- 💰 **GPU Pricing Index & Price Comparison** - Compare real-time GPU pricing across providers
+- 🎛️ **Unified Dashboard** - Manage instances, templates, organizations, and projects in one place
+- 💻 **Built-in WebSSH Terminal** - Connect directly to running GPU instances from your browser
+- 🤖 **Automation Engine** (Pro) - IF-THEN rules, auto-restart on failure, cost limit auto-shutdown, and scheduled actions
+- 🔔 **Multi-Channel Notifications** - Email, Telegram bot, and SSRF-hardened Webhook alerts
+- 📊 **Real-time Monitoring** - GPU metrics, container logs, cost tracking, and performance charts
+- 🔑 **Independent License Server** - Dedicated FastAPI service for Pro license verification and revocation
+- 🔐 **Self-Hosted** - Your keys and data stay on your own infrastructure
 
 ---
 
@@ -45,12 +49,30 @@ ComputeHub provides:
 
 ## 🚀 Quick Start
 
-### Prerequisites
+### 1-Command Self-Hosted Quick Start (No Clerk Required)
+
+Run ComputeHub locally with built-in local admin authentication (`AUTH_MODE=local`) and safe dry-run mode — no external auth provider or cloud keys required:
+
+```bash
+git clone https://github.com/roc-chiang/computehub.git
+cd computehub
+docker compose up --build
+```
+
+Then open **http://localhost:3000/login** and sign in with the default local admin credentials:
+- **Email**: `admin@computehub.local`
+- **Password**: `computehub-dev-password`
+
+> **Production note:** Before deploying with `ENVIRONMENT=production`, set a strong `SECRET_KEY` and `LOCAL_ADMIN_PASSWORD` (and `DRY_RUN=false`), or switch to Clerk by setting `AUTH_MODE=clerk` and `NEXT_PUBLIC_AUTH_MODE=clerk` along with your Clerk keys.
+
+### Manual Development Setup
+
+#### Prerequisites
 - Docker & Docker Compose
-- Node.js 18+
+- Node.js 20+
 - Python 3.11+
 
-### Installation
+#### Installation
 
 1. **Clone the repository**
 ```bash
@@ -111,37 +133,41 @@ Unlock advanced automation features:
 ## 🏗️ Architecture
 
 ```
-┌─────────────┐
-│   Next.js   │  Frontend (TypeScript + shadcn/ui)
-│   Frontend  │
-└──────┬──────┘
-       │
-┌──────▼──────┐
-│   FastAPI   │  Control Plane (Python 3.11)
-│   Backend   │
-└──────┬──────┘
-       │
-       ├──────────────────────────────┐
-       │                              │
-┌──────▼──────────────────────┐  ┌───▼──────────┐
-│  Provider Adapters          │  │   License    │
-│  ├─ RunPod (GraphQL)       │  │   Server     │
-│  ├─ Vast.ai (REST)         │  │  (FastAPI)   │
-│  └─ Local (Mock)           │  └──────────────┘
-└─────────────────────────────┘
+┌─────────────────────────────────────────┐
+│   Next.js 16 + React 19 Frontend        │
+│   (TypeScript, shadcn/ui, WebSSH/xterm) │
+└────────────────────┬────────────────────┘
+                     │
+┌────────────────────▼────────────────────┐
+│   FastAPI Control Plane (Python 3.11)   │
+│   ├─ Deployments & GPU Pricing Index    │
+│   ├─ Automation & Rule Engine           │
+│   ├─ Notifications (Email/TG/Webhook)   │
+│   └─ WebSSH Proxy & Cost Monitoring     │
+└────────────────────┬────────────────────┘
+                     │
+       ┌─────────────┴─────────────┐
+       │                           │
+┌──────▼──────────────────┐  ┌─────▼──────────────┐
+│  Provider Adapters      │  │  License Server    │
+│  ├─ RunPod (GraphQL)    │  │  (FastAPI)         │
+│  ├─ Vast.ai (REST)      │  │  /api/verify       │
+│  └─ Local (Mock)        │  │  /api/revoke       │
+└─────────────────────────┘  └────────────────────┘
 ```
 
-**License Server**: Independent FastAPI service for Pro License verification and management.
+**License Server**: Independent FastAPI service (`services/license-server`) for Pro License verification, activation, and revocation.
 
 ---
 
 ## 🎨 Tech Stack
 
 ### Frontend
-- **Framework**: Next.js 14 (App Router)
+- **Framework**: Next.js 16 (App Router) & React 19
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS
-- **UI Components**: shadcn/ui
+- **UI Components**: shadcn/ui (Radix UI)
+- **Terminal**: xterm.js (WebSSH)
 - **Auth**: Clerk
 - **Charts**: Recharts
 
@@ -150,7 +176,8 @@ Unlock advanced automation features:
 - **Language**: Python 3.11
 - **ORM**: SQLModel (SQLAlchemy)
 - **Database**: PostgreSQL (SQLite for dev)
-- **Cache**: Redis
+- **Scheduler**: APScheduler
+- **SSH**: AsyncSSH
 - **Auth**: Clerk JWT validation
 
 ---
@@ -200,23 +227,18 @@ Pro features are implemented in the open-source codebase but require a valid lic
 
 ## 🌟 Roadmap
 
-### ✅ Completed (v0.8)
-- Multi-provider deployment (RunPod, Vast.ai)
-- Real-time price comparison
-- Deployment management
-- Real-time logs and metrics
+### ✅ Completed (v0.9.0)
+- Multi-provider deployment (RunPod, Vast.ai, Local)
+- GPU Pricing Index & real-time price comparison
+- Built-in WebSSH terminal & real-time logs/metrics
 - Organization & project support
-
-### 🚧 In Progress (v0.9)
-- License system implementation
-- Pro feature activation
-- Advanced automation engine
+- Automation engine, rules & multi-channel notifications (Email, Telegram, Webhook)
+- Independent License Server & Pro feature activation
 
 ### 📅 Planned (v1.0)
-- More provider integrations
-- Advanced monitoring dashboards
-- Team collaboration features
-- API improvements
+- Additional GPU provider adapters (Lambda Labs, TensorDock, etc.)
+- Enhanced monitoring dashboards & team collaboration
+- Production Kubernetes / Helm chart support
 
 ---
 
@@ -248,8 +270,7 @@ If you find ComputeHub useful, please consider giving it a star on GitHub!
 
 ---
 
-**Last Updated**: 2026-01-16  
-**Current Version**: v0.8.1  
+**Current Version**: v0.9.0  
 **License**: MIT  
 **Pro License**: $49 Lifetime
 

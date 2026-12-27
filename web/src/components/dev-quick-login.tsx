@@ -7,20 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { UserCircle, CheckCircle } from "lucide-react";
 import { useRole } from "@/hooks/useRole";
+import { useAuthMode } from "@/contexts/auth-context";
 
-export function DevQuickLogin() {
+function ClerkDevQuickLogin() {
     const [show, setShow] = useState(false);
     const { isSignedIn, isLoaded } = useAuth();
     const { user } = useUser();
     const { role, isAdmin } = useRole();
-
-    // Development-only and explicitly opt-in so a misconfigured server cannot expose it.
-    if (
-        process.env.NODE_ENV !== "development" ||
-        process.env.NEXT_PUBLIC_ENABLE_DEV_LOGIN !== "true"
-    ) {
-        return null;
-    }
 
     if (!isLoaded) {
         return null;
@@ -108,4 +101,19 @@ export function DevQuickLogin() {
             )}
         </div>
     );
+}
+
+export function DevQuickLogin() {
+    const authMode = useAuthMode();
+
+    // Development-only, explicitly opt-in, and disabled in local auth mode.
+    if (
+        authMode === "local" ||
+        process.env.NODE_ENV !== "development" ||
+        process.env.NEXT_PUBLIC_ENABLE_DEV_LOGIN !== "true"
+    ) {
+        return null;
+    }
+
+    return <ClerkDevQuickLogin />;
 }

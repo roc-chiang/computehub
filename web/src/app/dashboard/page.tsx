@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useAuth, useUser } from "@clerk/nextjs";
+import { useAppAuth as useAuth, useAppUser as useUser } from "@/contexts/auth-context";
 import {
     Rocket,
     DollarSign,

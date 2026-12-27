@@ -4,7 +4,7 @@ import { Suspense, useCallback, useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Loader2, Rocket, AlertCircle, BookTemplate, Save } from "lucide-react";
-import { useAuth } from "@clerk/nextjs";
+import { useAppAuth as useAuth } from "@/contexts/auth-context";
 import { useToast } from "@/hooks/use-toast";
 import { createDeployment, API_BASE_URL } from "@/lib/api";
 import { getTemplates, createTemplate, type DeploymentTemplate } from "@/lib/templates-api";

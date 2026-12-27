@@ -4,7 +4,7 @@ import { useCallback, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Loader2, Rocket, Zap, ChevronDown, ChevronUp } from "lucide-react";
-import { useAuth } from "@clerk/nextjs";
+import { useAppAuth as useAuth } from "@/contexts/auth-context";
 import { useToast } from "@/hooks/use-toast";
 import { createDeployment, comparePrices } from "@/lib/api";
 import { setAuthToken } from "@/lib/api";

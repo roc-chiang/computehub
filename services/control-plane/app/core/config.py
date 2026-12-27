@@ -27,6 +27,11 @@ class Settings(BaseSettings):
     SECRET_KEY: str = "supersecret"
     ENVIRONMENT: str = "development"
 
+    # Authentication Mode ("clerk" or "local")
+    AUTH_MODE: str = "clerk"
+    LOCAL_ADMIN_EMAIL: str = "admin@computehub.local"
+    LOCAL_ADMIN_PASSWORD: str = "computehub-dev-password"
+
     # Provider API Keys
     RUNPOD_API_KEY: str = ""
     VASTAI_API_KEY: str = ""
@@ -44,6 +49,11 @@ class Settings(BaseSettings):
                 "MINIO_SECRET_KEY": (self.MINIO_SECRET_KEY, "minio123"),
                 "SECRET_KEY": (self.SECRET_KEY, "supersecret"),
             }
+            if self.AUTH_MODE.strip().lower() == "local":
+                unsafe_values["LOCAL_ADMIN_PASSWORD"] = (
+                    self.LOCAL_ADMIN_PASSWORD,
+                    "computehub-dev-password",
+                )
             invalid = [name for name, (value, default) in unsafe_values.items() if not value or value == default]
             if invalid:
                 raise ValueError(f"Unsafe production configuration: {', '.join(invalid)}")

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useCallback, useContext, useState, useEffect, ReactNode } from 'react';
-import { useAuth } from '@clerk/nextjs';
+import { useAppAuth as useAuth } from '@/contexts/auth-context';
 
 interface LicenseStatus {
     isProEnabled: boolean;

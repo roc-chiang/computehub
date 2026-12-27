@@ -160,7 +160,7 @@ def get_provider_adapters():
 
 @app.get("/health")
 def health_check():
-    return {"status": "ok", "version": "0.1.0"}
+    return {"status": "ok", "version": "0.9.0"}
 
 from app.api.v1 import (
     deployments, deployment_controls, admin, pricing, users, 
@@ -168,12 +168,14 @@ from app.api.v1 import (
     tickets_admin, tickets, providers_stats, providers_crud, public_pricing,
     user_providers, costs, deployment_templates, notifications,
     availability, user_profile, logs, metrics, automation, advanced_automation, rules,
-    templates, monitoring, terminal, organizations, members, projects, license
+    templates, monitoring, terminal, organizations, members, projects, license,
+    local_auth
 )
 
 # Public endpoints (no auth required)
 app.include_router(public_pricing.router, prefix="/api/v1", tags=["public"])
 app.include_router(admin.public_router, prefix="/api/v1/admin", tags=["public-config"])
+app.include_router(local_auth.router, prefix="/api/v1/auth", tags=["auth"])
 
 # User endpoints (auth required)
 app.include_router(user_providers.router, prefix="/api/v1", tags=["user-providers"])

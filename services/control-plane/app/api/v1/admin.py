@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends
 from sqlmodel import Session
+from app.core.auth import get_auth_mode
 from app.core.db import get_session
 from app.core.models import SystemSetting
 
@@ -17,7 +18,8 @@ async def get_public_config(session: Session = Depends(get_session)):
         clerk_key = setting.value if setting else None
         
     return {
-        "clerkPublishableKey": clerk_key
+        "authMode": get_auth_mode(),
+        "clerkPublishableKey": clerk_key,
     }
 
 __all__ = ["public_router"]

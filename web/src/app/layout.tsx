@@ -25,20 +25,44 @@ import { ErrorBoundary } from "@/components/error-boundary";
 import { OfflineIndicator } from "@/components/offline-indicator";
 import { ClientProviders } from "@/components/providers";
 import { DevQuickLogin } from "@/components/dev-quick-login";
+import { ClerkAuthProvider, LocalAuthProvider } from "@/contexts/auth-context";
+import type { AuthMode } from "@/lib/local-auth";
 
-async function getClerkKey() {
+async function getPublicAuthConfig(): Promise<{ authMode: AuthMode; clerkKey: string | null }> {
+  const envAuthMode = (process.env.NEXT_PUBLIC_AUTH_MODE || "").trim().toLowerCase();
+  const envClerkKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || null;
+
+  if (envAuthMode === "local") {
+    return { authMode: "local", clerkKey: null };
+  }
+
+  if (envClerkKey) {
+    return { authMode: "clerk", clerkKey: envClerkKey };
+  }
+
   try {
-    // Attempt to fetch from backend configuration, useful for self-hosted instances
-    const backendUrl = process.env.NEXT_PUBLIC_API_URL || process.env.API_URL || "http://127.0.0.1:8000";
-    const res = await fetch(`${backendUrl}/api/v1/admin/config/public`, { cache: "no-store", next: { revalidate: 0 } });
+    // Fallback to backend configuration for self-hosted instances without build-time env vars
+    const backendUrl =
+      process.env.INTERNAL_API_URL ||
+      process.env.NEXT_PUBLIC_API_URL ||
+      process.env.API_URL ||
+      "http://127.0.0.1:8000";
+    const res = await fetch(`${backendUrl}/api/v1/admin/config/public`, {
+      signal: AbortSignal.timeout(1500),
+      next: { revalidate: 60 },
+    });
     if (!res.ok) {
-      return null;
+      return { authMode: "clerk", clerkKey: null };
     }
     const data = await res.json();
-    return data.clerkPublishableKey;
-  } catch (e) {
-    // This is expected if backend is offline or unreachable during SSR
-    return null;
+    const authMode: AuthMode = data.authMode === "local" ? "local" : "clerk";
+    return {
+      authMode,
+      clerkKey: data.clerkPublishableKey || null,
+    };
+  } catch {
+    // Expected if backend is offline or unreachable during SSR / static generation
+    return { authMode: "clerk", clerkKey: null };
   }
 }
 
@@ -47,24 +71,45 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // Use backend configuration first, fallback to the environment variable
-  const clerkKey = (await getClerkKey()) || process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
+  const { authMode, clerkKey } = await getPublicAuthConfig();
+
+  const innerContent = (
+    <html lang="en" suppressHydrationWarning>
+      <body className={cn(inter.className, "min-h-screen bg-background font-sans antialiased")}>
+        <ErrorBoundary>
+          {authMode === "local" ? (
+            <LocalAuthProvider>
+              <ClientProviders>
+                <AuthSync />
+                {children}
+                <Toaster />
+                <OfflineIndicator />
+                <DevQuickLogin />
+              </ClientProviders>
+            </LocalAuthProvider>
+          ) : (
+            <ClerkAuthProvider>
+              <ClientProviders>
+                <AuthSync />
+                {children}
+                <Toaster />
+                <OfflineIndicator />
+                <DevQuickLogin />
+              </ClientProviders>
+            </ClerkAuthProvider>
+          )}
+        </ErrorBoundary>
+      </body>
+    </html>
+  );
+
+  if (authMode === "local") {
+    return innerContent;
+  }
 
   return (
     <ClerkProvider publishableKey={clerkKey || ""} signInUrl="/login">
-      <html lang="en" suppressHydrationWarning>
-        <body className={cn(inter.className, "min-h-screen bg-background font-sans antialiased")}>
-          <ErrorBoundary>
-            <ClientProviders>
-              <AuthSync />
-              {children}
-              <Toaster />
-              <OfflineIndicator />
-              <DevQuickLogin />
-            </ClientProviders>
-          </ErrorBoundary>
-        </body>
-      </html>
+      {innerContent}
     </ClerkProvider>
   );
 }

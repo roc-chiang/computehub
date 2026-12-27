@@ -29,7 +29,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
-import { UserButton } from "@clerk/nextjs";
+import { UserButtonWrapper } from "@/components/layout/user-button-wrapper";
 import { useSettings } from "@/contexts/settings-context";
 
 interface SubmenuItem {
@@ -197,7 +197,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             {/* Footer */}
             <div className="border-t p-4">
                 <div className="flex items-center gap-3">
-                    {mounted && <UserButton afterSignOutUrl="/" />}
+                    {mounted && <UserButtonWrapper />}
                     <div className="flex-1 text-sm text-text-secondary">
                         © 2024 {platformName}
                     </div>
@@ -245,7 +245,7 @@ export function Sidebar({ className }: SidebarProps) {
                 <div className="flex-1 text-sm font-semibold leading-6">
                     {platformName}
                 </div>
-                {mounted && <UserButton afterSignOutUrl="/" />}
+                {mounted && <UserButtonWrapper />}
             </div>
         </>
     );

@@ -3,8 +3,10 @@
 import { useAuth } from "@clerk/nextjs";
 import { useEffect } from "react";
 import { setAuthToken } from "@/lib/api";
+import { useAuthMode } from "@/contexts/auth-context";
+import { getLocalToken, LOCAL_AUTH_EVENT } from "@/lib/local-auth";
 
-export function AuthSync() {
+function ClerkAuthSync() {
     const { getToken, isSignedIn } = useAuth();
 
     useEffect(() => {
@@ -12,20 +14,40 @@ export function AuthSync() {
             if (isSignedIn) {
                 const token = await getToken();
                 setAuthToken(token);
-                console.log("[AuthSync] Token synced");
             } else {
                 setAuthToken(null);
             }
         };
 
-        // Initial sync
         syncToken();
 
-        // Periodic sync to refresh token
-        const interval = setInterval(syncToken, 55000); // 55s (Clerk tokens last 60s usually)
-
+        // Periodic sync to refresh token (Clerk tokens last ~60s)
+        const interval = setInterval(syncToken, 55000);
         return () => clearInterval(interval);
     }, [getToken, isSignedIn]);
 
     return null;
+}
+
+function LocalAuthSync() {
+    useEffect(() => {
+        const syncLocalToken = () => {
+            setAuthToken(getLocalToken());
+        };
+
+        syncLocalToken();
+        window.addEventListener(LOCAL_AUTH_EVENT, syncLocalToken);
+        window.addEventListener("storage", syncLocalToken);
+        return () => {
+            window.removeEventListener(LOCAL_AUTH_EVENT, syncLocalToken);
+            window.removeEventListener("storage", syncLocalToken);
+        };
+    }, []);
+
+    return null;
+}
+
+export function AuthSync() {
+    const authMode = useAuthMode();
+    return authMode === "local" ? <LocalAuthSync /> : <ClerkAuthSync />;
 }

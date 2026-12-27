@@ -1,4 +1,5 @@
 
+from datetime import datetime, timedelta, timezone
 import jwt
 import requests
 import os
@@ -6,12 +7,38 @@ from jwt.algorithms import RSAAlgorithm
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlmodel import Session, select
+from app.core.config import settings
 from app.core.db import get_session
 from app.core.models import SystemSetting, User
 
 # Cache for JWKS keys to avoid fetching on every request
 _jwks_cache = {}
 security = HTTPBearer()
+LOCAL_JWT_ISSUER = "computehub-local"
+
+
+def get_auth_mode() -> str:
+    """Return active authentication mode ('clerk' or 'local')."""
+    return os.getenv("AUTH_MODE", settings.AUTH_MODE).strip().lower() or "clerk"
+
+
+def _get_local_jwt_secret() -> str:
+    return os.getenv("SECRET_KEY", settings.SECRET_KEY)
+
+
+def create_local_access_token(email: str, role: str = "admin", expires_hours: int = 24) -> str:
+    """Sign an HS256 JWT for local self-hosted authentication."""
+    now = datetime.now(timezone.utc)
+    payload = {
+        "sub": f"local:{email}",
+        "email": email,
+        "role": role,
+        "public_metadata": {"role": role},
+        "iss": LOCAL_JWT_ISSUER,
+        "iat": int(now.timestamp()),
+        "exp": int((now + timedelta(hours=expires_hours)).timestamp()),
+    }
+    return jwt.encode(payload, _get_local_jwt_secret(), algorithm="HS256")
 
 def get_clerk_issuer() -> str:
     """Get Clerk issuer URL from environment variable"""
@@ -39,6 +66,23 @@ def get_clerk_issuer() -> str:
     return issuer
 
 def verify_token(token: str, session: Session) -> dict:
+    if get_auth_mode() == "local":
+        try:
+            return jwt.decode(
+                token,
+                _get_local_jwt_secret(),
+                algorithms=["HS256"],
+                issuer=LOCAL_JWT_ISSUER,
+                options={"require": ["exp", "iat", "sub", "iss"]},
+            )
+        except Exception as e:
+            print(f"[AUTH ERROR] Local token verification failed: {e}")
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid authentication credentials",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+
     issuer = get_clerk_issuer()
     jwks_url = f"{issuer}/.well-known/jwks.json"
     try:
@@ -144,12 +188,13 @@ def _get_or_create_user(payload: dict, session: Session) -> User:
     email = payload.get("email")
     if not email:
         raise HTTPException(status_code=400, detail="Authenticated token does not include an email address")
+    auth_provider = "local" if payload.get("iss") == LOCAL_JWT_ISSUER else "clerk"
     user = session.exec(select(User).where(User.email == email)).first()
     if user:
         user.clerk_id = clerk_id
-        user.auth_provider = "clerk"
+        user.auth_provider = auth_provider
     else:
-        user = User(email=email, clerk_id=clerk_id, auth_provider="clerk", plan="free")
+        user = User(email=email, clerk_id=clerk_id, auth_provider=auth_provider, plan="free")
 
     session.add(user)
     session.commit()

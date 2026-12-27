@@ -10,7 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Trash2, Rocket, Cpu, Image as ImageIcon, Code, Database, Zap, Star, TrendingUp } from "lucide-react";
 import { getTemplates, deleteTemplate, type DeploymentTemplate } from "@/lib/templates-api";
-import { useAuth } from "@clerk/nextjs";
+import { useAppAuth as useAuth } from "@/contexts/auth-context";
 import { setAuthToken } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import { useLicense } from "@/contexts/license-context";

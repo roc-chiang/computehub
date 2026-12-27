@@ -1,6 +1,6 @@
 "use client";
 
-import { useAuth } from "@clerk/nextjs";
+import { useAppAuth as useAuth } from "@/contexts/auth-context";
 import { setAuthToken } from "@/lib/api";
 
 import { useState, useEffect } from "react";
