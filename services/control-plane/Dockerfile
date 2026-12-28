@@ -22,5 +22,5 @@ RUN mkdir -p /app/data
 # 暴露端口
 EXPOSE 8000
 
-# 启动命令
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# 启动命令 (enable proxy headers so HTTPS scheme is preserved behind Traefik/Cloudflare)
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips=*"]

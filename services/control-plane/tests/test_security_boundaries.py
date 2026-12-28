@@ -312,3 +312,16 @@ def test_corrupt_license_record_does_not_enable_pro(session):
     session.commit()
 
     assert LicenseChecker(session).is_pro_enabled() is False
+
+
+def test_clerk_issuer_derived_from_db_publishable_key(monkeypatch, session):
+    monkeypatch.delenv("CLERK_ISSUER_URL", raising=False)
+    monkeypatch.delenv("CLERK_PUBLISHABLE_KEY", raising=False)
+    monkeypatch.delenv("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", raising=False)
+    session.add(SystemSetting(
+        key="clerk_publishable_key",
+        value="pk_test_dmFsaWQtbW9ua2Zpc2gtNy5jbGVyay5hY2NvdW50cy5kZXYk",
+    ))
+    session.commit()
+
+    assert auth.get_clerk_issuer(session) == "https://valid-monkfish-7.clerk.accounts.dev"

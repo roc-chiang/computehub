@@ -1,5 +1,7 @@
 
+import base64
 from datetime import datetime, timedelta, timezone
+from typing import Optional
 import jwt
 import requests
 import os
@@ -40,30 +42,61 @@ def create_local_access_token(email: str, role: str = "admin", expires_hours: in
     }
     return jwt.encode(payload, _get_local_jwt_secret(), algorithm="HS256")
 
-def get_clerk_issuer() -> str:
-    """Get Clerk issuer URL from environment variable"""
-    # Try to get from CLERK_ISSUER_URL env var first
-    issuer = os.getenv("CLERK_ISSUER_URL")
-    
-    if not issuer:
-        # Try to construct from CLERK_SECRET_KEY
-        clerk_secret = os.getenv("CLERK_SECRET_KEY", "")
-        if clerk_secret.startswith("sk_test_"):
-            # Development key - use clerk.accounts.dev
-            issuer = "https://clerk.accounts.dev"
-        elif clerk_secret.startswith("sk_live_"):
-            # Production key - need to be configured
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail="CLERK_ISSUER_URL environment variable required for production"
-            )
-        else:
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail="Authentication not configured (CLERK_SECRET_KEY or CLERK_ISSUER_URL missing)"
-            )
-    
-    return issuer
+def _derive_issuer_from_publishable_key(publishable_key: Optional[str]) -> Optional[str]:
+    """Decode Clerk frontend API host from a pk_test_ / pk_live_ publishable key."""
+    if not publishable_key:
+        return None
+    key = publishable_key.strip()
+    for prefix in ("pk_test_", "pk_live_"):
+        if key.startswith(prefix):
+            encoded = key[len(prefix):]
+            padding = "=" * (-len(encoded) % 4)
+            try:
+                decoded = base64.b64decode(encoded + padding).decode("utf-8").strip().rstrip("$")
+                if decoded and "." in decoded and " " not in decoded:
+                    return f"https://{decoded.rstrip('/')}"
+            except Exception:
+                return None
+    return None
+
+
+def get_clerk_issuer(session: Optional[Session] = None) -> str:
+    """Get Clerk issuer URL from env var or derive it from the configured publishable key."""
+    # 1. Explicit CLERK_ISSUER_URL env var takes highest priority
+    issuer = (os.getenv("CLERK_ISSUER_URL") or "").strip().rstrip("/")
+    if issuer:
+        return issuer
+
+    # 2. Derive exact Clerk instance issuer from publishable key (env or DB SystemSetting)
+    publishable_key = (
+        os.getenv("CLERK_PUBLISHABLE_KEY")
+        or os.getenv("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY")
+    )
+    if not publishable_key and session is not None:
+        setting = session.exec(
+            select(SystemSetting).where(SystemSetting.key == "clerk_publishable_key")
+        ).first()
+        if setting and setting.value:
+            publishable_key = setting.value
+
+    derived_issuer = _derive_issuer_from_publishable_key(publishable_key)
+    if derived_issuer:
+        return derived_issuer
+
+    # 3. Fallback if only CLERK_SECRET_KEY is configured
+    clerk_secret = os.getenv("CLERK_SECRET_KEY", "")
+    if clerk_secret.startswith("sk_test_"):
+        return "https://clerk.accounts.dev"
+    elif clerk_secret.startswith("sk_live_"):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="CLERK_ISSUER_URL environment variable required for production"
+        )
+    else:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Authentication not configured (CLERK_SECRET_KEY or CLERK_ISSUER_URL missing)"
+        )
 
 def verify_token(token: str, session: Session) -> dict:
     if get_auth_mode() == "local":
@@ -83,7 +116,7 @@ def verify_token(token: str, session: Session) -> dict:
                 headers={"WWW-Authenticate": "Bearer"},
             )
 
-    issuer = get_clerk_issuer()
+    issuer = get_clerk_issuer(session)
     jwks_url = f"{issuer}/.well-known/jwks.json"
     try:
         # Fetch JWKS if not cached or force refresh on failure

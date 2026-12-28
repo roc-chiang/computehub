@@ -37,7 +37,7 @@ export interface UserTicketDetail {
 
 // User API Functions
 export async function createTicket(data: CreateTicketRequest): Promise<UserTicketDetail> {
-    const response = await fetch(`${API_BASE_URL}/tickets`, {
+    const response = await fetch(`${API_BASE_URL}/tickets/`, {
         method: 'POST',
         headers: getHeaders(),
         body: JSON.stringify(data),
@@ -48,8 +48,8 @@ export async function createTicket(data: CreateTicketRequest): Promise<UserTicke
 
 export async function getMyTickets(status?: TicketStatus): Promise<UserTicketListItem[]> {
     const url = status
-        ? `${API_BASE_URL}/tickets?status=${status}`
-        : `${API_BASE_URL}/tickets`;
+        ? `${API_BASE_URL}/tickets/?status=${status}`
+        : `${API_BASE_URL}/tickets/`;
     const response = await fetch(url, { headers: getHeaders() });
     if (!response.ok) throw new Error('Failed to fetch tickets');
     return response.json();
