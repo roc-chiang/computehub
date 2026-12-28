@@ -15,6 +15,7 @@ GPU_TYPE_MAPPING = {
     "A100": "NVIDIA A100 80GB PCIe",
     "A100_SXM": "NVIDIA A100-SXM4-80GB",
     "H100": "NVIDIA H100 PCIe",
+    "L40S": "NVIDIA L40S",
     "A6000": "NVIDIA RTX A6000",
     "A5000": "NVIDIA RTX A5000",
 }
@@ -478,9 +479,9 @@ class RunPodAdapter(ProviderAdapter):
     async def get_pricing(self, gpu_type: str) -> Optional[float]:
         """
         Get current price per hour for the given GPU type from RunPod.
+        Uses RunPod's public gpuTypes GraphQL query even when no API key is configured.
         """
-        if not self.api_key:
-            return None
+        pricing_url = self.api_url if self.api_key else "https://api.runpod.io/graphql"
         
         # Map GPU type - handle both "RTX4090" and "RTX 4090" formats
         runpod_gpu_type = GPU_TYPE_MAPPING.get(gpu_type, gpu_type)
@@ -502,7 +503,7 @@ class RunPodAdapter(ProviderAdapter):
         try:
             async with httpx.AsyncClient(timeout=10.0) as client:
                 response = await client.post(
-                    self.api_url,
+                    pricing_url,
                     headers=self.headers,
                     json={"query": query}
                 )

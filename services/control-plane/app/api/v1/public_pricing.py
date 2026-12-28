@@ -2,6 +2,7 @@
 Public pricing API endpoints for GPU price dashboard
 No authentication required - public facing
 """
+import asyncio
 from typing import List, Optional
 from fastapi import APIRouter, Depends
 from sqlmodel import Session, select, func
@@ -13,6 +14,10 @@ from app.core.provider_manager import ProviderManager
 from pydantic import BaseModel
 
 router = APIRouter()
+
+_public_prices_cache: Optional[List["GPUPriceComparison"]] = None
+_public_prices_cached_at: Optional[datetime] = None
+PUBLIC_PRICES_CACHE_TTL_SECONDS = 60
 
 
 class ProviderPrice(BaseModel):
@@ -66,46 +71,58 @@ async def fetch_gpu_prices_from_providers(gpu_type: str, session: Session) -> Li
 async def get_all_gpu_prices(session: Session = Depends(get_session)):
     """
     Public endpoint - no auth required
-    Returns pricing for all GPU types across all providers
+    Returns pricing for all GPU types across all providers (cached for 60s)
     """
+    global _public_prices_cache, _public_prices_cached_at
+
+    now = datetime.utcnow()
+    if (
+        _public_prices_cache is not None
+        and _public_prices_cached_at is not None
+        and (now - _public_prices_cached_at).total_seconds() < PUBLIC_PRICES_CACHE_TTL_SECONDS
+    ):
+        return _public_prices_cache
+
     # Common GPU types to display
     gpu_types = ["A100", "H100", "RTX 4090", "L40S", "A6000", "RTX 3090"]
-    results = []
-    
-    for gpu in gpu_types:
+
+    async def build_gpu_comparison(gpu: str) -> Optional[GPUPriceComparison]:
         try:
-            # Get current prices from all providers
             provider_prices = await fetch_gpu_prices_from_providers(gpu, session)
-            
-            # Find best price
+
             best_price = None
             best_provider = None
-            
+
             for p in provider_prices:
                 if p.available and p.price_per_hour is not None:
                     if best_price is None or p.price_per_hour < best_price:
                         best_price = p.price_per_hour
                         best_provider = p.provider
-            
-            # Mark best price
+
             for p in provider_prices:
                 if p.price_per_hour == best_price and p.available:
                     p.is_best = True
-            
-            # Calculate trend vs. yesterday
+
             trend = await calculate_price_trend(gpu, best_provider, session)
-            
-            results.append(GPUPriceComparison(
+
+            return GPUPriceComparison(
                 gpu_type=gpu,
                 prices=provider_prices,
                 best_provider=best_provider,
                 best_price=best_price,
                 trend_percentage=trend
-            ))
+            )
         except Exception as e:
             print(f"Error fetching prices for {gpu}: {e}")
-            continue
-    
+            return None
+
+    fetched = await asyncio.gather(*(build_gpu_comparison(gpu) for gpu in gpu_types))
+    results = [item for item in fetched if item is not None]
+
+    if any(item.best_price is not None for item in results):
+        _public_prices_cache = results
+        _public_prices_cached_at = now
+
     return results
 
 

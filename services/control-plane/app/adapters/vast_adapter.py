@@ -247,58 +247,77 @@ class VastAdapter(ProviderAdapter):
     async def get_pricing(self, gpu_type: str) -> Optional[float]:
         """
         Get current price per hour for the given GPU type from Vast.ai.
-        Uses the same search logic as create_instance to find cheapest available offer.
+        Uses Vast.ai's public /bundles search endpoint even when no API key is configured.
         Returns None when live pricing is unavailable.
         """
-        if not self.api_key:
-            return None
-        
-        # Map GPU type (same as in create_instance)
-        vast_gpu_name = gpu_type.replace("RTX", "RTX ") if "RTX" in gpu_type and "RTX " not in gpu_type else gpu_type
-        
+        vast_gpu_variants = {
+            "A100": ["A100 PCIE", "A100 SXM4", "A100"],
+            "H100": ["H100 SXM", "H100 PCIE", "H100 NVL", "H100"],
+            "A6000": ["RTX A6000", "A6000"],
+            "L40S": ["L40S"],
+            "RTX 4090": ["RTX 4090"],
+            "RTX4090": ["RTX 4090"],
+            "RTX 3090": ["RTX 3090"],
+            "RTX3090": ["RTX 3090"],
+        }
+
+        if gpu_type in vast_gpu_variants:
+            gpu_filter = {"in": vast_gpu_variants[gpu_type]}
+        else:
+            vast_gpu_name = (
+                gpu_type.replace("RTX", "RTX ")
+                if "RTX" in gpu_type and "RTX " not in gpu_type
+                else gpu_type
+            )
+            gpu_filter = {"eq": vast_gpu_name}
+
         query = {
             "verified": {"eq": True},
             "rentable": {"eq": True},
-            "gpu_name": {"eq": vast_gpu_name},
+            "gpu_name": gpu_filter,
             "num_gpus": {"eq": 1},
             "disk_space": {"gte": 20.0},
             "external": {"eq": False},
             "order": [["dph_total", "asc"]]  # Sort by price/hour ascending
         }
-        
+
+        request_headers = {"Content-Type": "application/json"}
+        if self.api_key:
+            request_headers["Authorization"] = f"Bearer {self.api_key}"
+
         query_str = urllib.parse.quote(json.dumps(query))
-        
+
         try:
             async with httpx.AsyncClient(timeout=10.0, follow_redirects=True) as client:
                 search_url = f"{self.api_url}/bundles?q={query_str}"
-                search_res = await client.get(search_url, headers=self.headers)
-                
+                search_res = await client.get(search_url, headers=request_headers)
+
                 if not search_res.is_success:
                     print("[VastAdapter] Pricing API call failed")
                     return None
-                
+
                 offers = search_res.json().get("offers", [])
-                
+
                 if not offers:
                     # Try relaxed search (unverified)
                     query["verified"] = {"eq": False}
                     query_str = urllib.parse.quote(json.dumps(query))
                     search_url = f"{self.api_url}/bundles?q={query_str}"
-                    search_res = await client.get(search_url, headers=self.headers)
+                    search_res = await client.get(search_url, headers=request_headers)
                     if not search_res.is_success:
                         print("[VastAdapter] Relaxed pricing API call failed")
                         return None
                     offers = search_res.json().get("offers", [])
-                
+
                 if offers:
                     # Return the cheapest price (first one due to sort)
                     price = offers[0].get("dph_total")
                     if price is not None and float(price) > 0:
                         return float(price)
-                
+
                 print("[VastAdapter] No priced offers found")
                 return None
-                
+
         except Exception as e:
             print(f"[VastAdapter] Failed to get pricing: {e}")
             return None
