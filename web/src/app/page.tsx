@@ -1,7 +1,10 @@
 import { IBM_Plex_Mono, IBM_Plex_Sans, Newsreader } from "next/font/google";
 import { LandingHeader } from "@/components/landing/header";
 import { Hero } from "@/components/landing/hero";
+import { LivePresenceBar } from "@/components/landing/live-presence-bar";
+import { TrustLedger } from "@/components/landing/trust-ledger";
 import { Features } from "@/components/landing/features";
+import { CommunityVoices } from "@/components/landing/community-voices";
 import { Pricing } from "@/components/landing/pricing";
 import { About } from "@/components/landing/about";
 import { Footer } from "@/components/landing/footer";
@@ -43,7 +46,10 @@ export default function Home() {
 
             <main className="flex-1">
                 <Hero />
+                <LivePresenceBar />
+                <TrustLedger />
                 <Features />
+                <CommunityVoices />
                 <Pricing />
                 <About />
             </main>

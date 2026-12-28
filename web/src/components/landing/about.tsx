@@ -9,7 +9,7 @@ export function About() {
                     {/* Left Column */}
                     <div className="space-y-4 lg:col-span-5">
                         <div className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#B5381A]">
-                            03 / PRINCIPLES
+                            05 / MAKER&apos;S NOTE
                         </div>
                         <h2 className="font-serif text-3xl font-normal leading-[1.12] tracking-[-0.02em] text-[#1A1F1C] not-italic sm:text-4xl">
                             We do not sell compute. We do not lock you in.

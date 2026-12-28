@@ -1,31 +1,31 @@
 const specifications = [
     {
         index: "01",
-        title: "Multi-Cloud Lifecycle",
-        spec: "RUNPOD · VAST.AI · UNIFIED DEPLOYMENTS",
+        title: "Your API Keys Never Leave Your Server",
+        spec: "SELF-HOSTED VAULT · DIRECT PROVIDER API CALLS",
         description:
-            "Provision, stop, restart, and terminate GPU instances across RunPod and Vast.ai from one consistent control plane. Bring your own Docker images and SSH keys without rewriting scripts per vendor.",
+            "RunPod and Vast.ai credentials stay encrypted in your own PostgreSQL database on your own machine or private VPS. ComputeHub never proxies your keys through a third-party SaaS broker or adds a compute markup.",
     },
     {
         index: "02",
-        title: "Automated Cost Guardrails",
-        spec: "BUDGET CAPS · IDLE DETECTION · AUTO-STOP",
+        title: "Hard Cost-Limit Auto-Shutdown",
+        spec: "BUDGET CAPS · IDLE DETECTION · TELEGRAM & WEBHOOKS",
         description:
-            "Define deterministic IF-THEN policies that halt runaway spending before the invoice arrives. Automatically stop idle nodes, restart crashed containers, and route alerts to Telegram, Email, or Webhooks.",
+            "Enforce deterministic IF-THEN policies that halt runaway spending before the invoice arrives. Automatically stop idle GPUs, restart crashed containers, and route incident alerts to Telegram, Email, or Webhooks.",
     },
     {
         index: "03",
-        title: "Built-in WebSSH & Live Telemetry",
-        spec: "XTERM.JS · GPU UTILIZATION · REAL-TIME COST",
+        title: "Auditable MIT Codebase & CI",
+        spec: "34 SECURITY TESTS · SSRF & AUTH BOUNDARIES · OPEN SOURCE",
         description:
-            "Attach directly to running pods from your browser with WebSSH while tracking live hourly burn, VRAM pressure, and container health across organizations and projects.",
+            "Inspect every line of the FastAPI control plane and Next.js console before deploying. Covered by automated security regression tests for tenant isolation, SSRF protection, and credential handling.",
     },
     {
         index: "04",
-        title: "Zero-Friction Self-Hosting",
-        spec: "DOCKER COMPOSE · LOCAL AUTH · MIT CORE",
+        title: "Zero-Friction Local Mode",
+        spec: "DOCKER COMPOSE · ZERO THIRD-PARTY AUTH · WEBSSH",
         description:
-            "Deploy the entire stack on your own laptop or private VPS with a single Docker Compose command. Credentials stay encrypted in your database — never routed through a third-party SaaS broker.",
+            "Boot the entire stack locally with a single Docker Compose command—no Clerk account, no external telemetry lock-in, and built-in xterm.js WebSSH to attach directly to running pods.",
     },
 ];
 
@@ -37,7 +37,7 @@ export function Features() {
                     {/* Left Column: Editorial Lead + Guardrail Spec */}
                     <div className="space-y-6">
                         <div className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#B5381A]">
-                            01 / ARCHITECTURE
+                            02 / ARCHITECTURAL PROOF &amp; SECURITY BOUNDARIES
                         </div>
 
                         <h2 className="font-serif text-3xl font-normal leading-[1.1] tracking-[-0.02em] text-[#1A1F1C] not-italic sm:text-4xl lg:text-[42px]">
@@ -47,8 +47,8 @@ export function Features() {
                         <p className="text-[15px] leading-[1.7] text-[#545B56]">
                             ComputeHub sits above cloud providers rather than reselling compute.
                             You connect your own provider API keys, pay wholesale provider rates
-                            with zero markup, and gain a single operational ledger over every
-                            active instance.
+                            with zero markup, and enforce strict operational boundaries from your
+                            own infrastructure.
                         </p>
 
                         {/* Automation Guardrail Spec Block */}

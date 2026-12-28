@@ -25,7 +25,7 @@ export function Pricing() {
                 {/* Section Header */}
                 <div className="mb-12 max-w-2xl space-y-4">
                     <div className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#B5381A]">
-                        02 / LICENSING
+                        04 / LICENSING
                     </div>
                     <h2 className="font-serif text-3xl font-normal leading-[1.1] tracking-[-0.02em] text-[#1A1F1C] not-italic sm:text-4xl lg:text-[42px]">
                         Free open-source core. Optional lifetime Pro.
