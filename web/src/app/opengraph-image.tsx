@@ -41,23 +41,11 @@ export default function OpenGraphImage() {
                             gap: "14px",
                         }}
                     >
-                        <div
-                            style={{
-                                width: "42px",
-                                height: "42px",
-                                borderRadius: "10px",
-                                backgroundColor: "#5b2a68",
-                                border: "1px solid #8a4b9c",
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                fontSize: "22px",
-                                fontWeight: 700,
-                                color: "#f5f2e9",
-                            }}
-                        >
-                            C
-                        </div>
+                        <svg width="44" height="44" viewBox="0 0 32 32" fill="none">
+                            <path d="M6 2H26L30 6V26L26 30H6L2 26V6L6 2Z" fill="#f5f2e9" />
+                            <circle cx="7.5" cy="7.5" r="1.9" fill="#B5381A" />
+                            <path d="M10 10H22V13.8H14V18.2H22V22H10V10Z" fill="#141817" />
+                        </svg>
                         <span
                             style={{
                                 fontSize: "28px",

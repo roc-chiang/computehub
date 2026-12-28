@@ -31,6 +31,7 @@ import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/s
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import { UserButtonWrapper } from "@/components/layout/user-button-wrapper";
 import { useSettings } from "@/contexts/settings-context";
+import { ComputeHubLogo } from "@/components/brand/logo-mark";
 
 interface SubmenuItem {
     name: string;
@@ -103,9 +104,9 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         <div className="flex h-full flex-col">
             {/* Logo */}
             <div className="flex h-16 items-center border-b px-6">
-                <Link href="/deploy" className="flex items-center gap-2" onClick={onNavigate}>
-                    <Rocket className="h-6 w-6 text-brand" />
-                    <span className="text-xl font-bold">{platformName}</span>
+                <Link href="/dashboard" className="flex items-center gap-2.5" onClick={onNavigate}>
+                    <ComputeHubLogo size={26} />
+                    <span className="text-lg font-semibold tracking-[-0.02em] text-[#1A1F1C]">{platformName}</span>
                 </Link>
             </div>
 

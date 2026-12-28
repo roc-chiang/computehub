@@ -1,20 +1,5 @@
 import Link from "next/link";
-
-function FooterMonogram() {
-    return (
-        <span
-            aria-hidden="true"
-            className="inline-flex h-5 w-5 items-center justify-center border border-[#1A1F1C] bg-[#1A1F1C] text-[#F4F1E8]"
-        >
-            <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
-                <rect x="1" y="1" width="4" height="4" fill="currentColor" />
-                <rect x="7" y="1" width="4" height="4" stroke="currentColor" strokeWidth="1.2" />
-                <rect x="1" y="7" width="4" height="4" stroke="currentColor" strokeWidth="1.2" />
-                <rect x="7" y="7" width="4" height="4" fill="#B5381A" />
-            </svg>
-        </span>
-    );
-}
+import { ComputeHubLogo } from "@/components/brand/logo-mark";
 
 export function Footer() {
     return (
@@ -27,7 +12,7 @@ export function Footer() {
                             href="/"
                             className="inline-flex items-center gap-2 font-sans text-base font-semibold tracking-[-0.02em] text-[#1A1F1C] not-italic"
                         >
-                            <FooterMonogram />
+                            <ComputeHubLogo size={22} />
                             <span>ComputeHub</span>
                         </Link>
                         <p className="text-sm leading-relaxed text-[#545B56]">

@@ -9,6 +9,7 @@ import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import { cn } from "@/lib/utils";
 import { useSettings } from "@/contexts/settings-context";
 import { useAppAuth as useAuth } from "@/contexts/auth-context";
+import { ComputeHubLogo } from "@/components/brand/logo-mark";
 
 const navigation = [
     { name: "GPU Pricing", href: "/gpu-pricing" },
@@ -19,22 +20,6 @@ const navigation = [
 ];
 
 const GITHUB_REPO_URL = "https://github.com/roc-chiang/computehub";
-
-function BrandMonogram() {
-    return (
-        <span
-            aria-hidden="true"
-            className="inline-flex h-6 w-6 items-center justify-center border border-[#1A1F1C] bg-[#1A1F1C] text-[#F4F1E8]"
-        >
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                <rect x="1" y="1" width="4" height="4" fill="currentColor" />
-                <rect x="7" y="1" width="4" height="4" stroke="currentColor" strokeWidth="1.2" />
-                <rect x="1" y="7" width="4" height="4" stroke="currentColor" strokeWidth="1.2" />
-                <rect x="7" y="7" width="4" height="4" fill="#B5381A" />
-            </svg>
-        </span>
-    );
-}
 
 export function LandingHeader() {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -79,7 +64,7 @@ export function LandingHeader() {
                     href="/"
                     className="inline-flex items-center gap-2.5 text-base font-semibold tracking-[-0.02em] text-[#1A1F1C] not-italic"
                 >
-                    <BrandMonogram />
+                    <ComputeHubLogo size={26} />
                     <span className="font-sans text-[17px] font-semibold tracking-[-0.02em] not-italic">
                         {platformName}
                     </span>
