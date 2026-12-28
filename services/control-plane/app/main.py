@@ -191,7 +191,7 @@ app.include_router(terminal.router, prefix="/api/v1", tags=["terminal"])
 app.include_router(organizations.router, prefix="/api/v1", tags=["organizations"])
 app.include_router(members.router, prefix="/api/v1", tags=["members"])
 app.include_router(projects.router, prefix="/api/v1", tags=["projects"])
-app.include_router(license.router, prefix="/api/v1", tags=["license"], dependencies=[Depends(require_admin)])
+app.include_router(license.router, prefix="/api/v1", tags=["license"])
 
 # Protected endpoints
 app.include_router(deployments.router, prefix="/api/v1/deployments", tags=["deployments"])

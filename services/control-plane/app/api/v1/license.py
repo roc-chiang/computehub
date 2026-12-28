@@ -7,6 +7,7 @@ Handles Pro License activation, status checking, and deactivation.
 from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session
 from pydantic import BaseModel
+from app.core.auth import get_current_user, require_admin
 from app.core.db import get_session
 from app.services.license_checker import LicenseChecker
 
@@ -42,7 +43,7 @@ class LicenseDeactivateResponse(BaseModel):
     message: str
 
 
-@router.post("/activate", response_model=LicenseActivateResponse)
+@router.post("/activate", response_model=LicenseActivateResponse, dependencies=[Depends(require_admin)])
 async def activate_license(
     request: LicenseActivateRequest,
     db: Session = Depends(get_session)
@@ -80,7 +81,7 @@ async def activate_license(
         )
 
 
-@router.get("/status", response_model=LicenseStatusResponse)
+@router.get("/status", response_model=LicenseStatusResponse, dependencies=[Depends(get_current_user)])
 async def get_license_status(
     db: Session = Depends(get_session)
 ):
@@ -102,7 +103,7 @@ async def get_license_status(
     return LicenseStatusResponse(**status)
 
 
-@router.delete("/deactivate", response_model=LicenseDeactivateResponse)
+@router.delete("/deactivate", response_model=LicenseDeactivateResponse, dependencies=[Depends(require_admin)])
 async def deactivate_license(
     db: Session = Depends(get_session)
 ):

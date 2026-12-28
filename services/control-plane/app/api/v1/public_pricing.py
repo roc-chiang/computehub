@@ -8,6 +8,8 @@ from fastapi import APIRouter, Depends
 from sqlmodel import Session, select, func
 from datetime import datetime, timedelta
 
+from app.adapters.runpod_adapter import RunPodAdapter
+from app.adapters.vast_adapter import VastAdapter
 from app.core.db import get_session
 from app.core.models import PriceHistory, ProviderType, Provider
 from app.core.provider_manager import ProviderManager
@@ -42,15 +44,21 @@ class PriceHistoryPoint(BaseModel):
 
 
 async def fetch_gpu_prices_from_providers(gpu_type: str, session: Session) -> List[ProviderPrice]:
-    """Fetch prices from all enabled providers"""
+    """Fetch public live prices from all enabled providers without requiring DB secrets."""
     providers = session.exec(select(Provider).where(Provider.is_enabled == True)).all()
     provider_prices = []
-    
+
     for provider in providers:
         try:
-            adapter = ProviderManager.get_adapter(provider.type.value, session)
+            if provider.type == ProviderType.RUNPOD:
+                adapter = RunPodAdapter(api_key="")
+            elif provider.type == ProviderType.VAST:
+                adapter = VastAdapter(api_key="")
+            else:
+                adapter = ProviderManager.get_adapter(provider.type.value, session)
+
             price = await adapter.get_pricing(gpu_type)
-            
+
             provider_prices.append(ProviderPrice(
                 provider=provider.type.value,
                 price_per_hour=price,
@@ -63,7 +71,7 @@ async def fetch_gpu_prices_from_providers(gpu_type: str, session: Session) -> Li
                 price_per_hour=None,
                 available=False
             ))
-    
+
     return provider_prices
 
 

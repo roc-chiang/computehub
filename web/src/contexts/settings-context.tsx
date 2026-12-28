@@ -1,7 +1,9 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { getAllSettings, SettingItem } from "@/lib/admin-settings-api";
+import { getAllSettings } from "@/lib/admin-settings-api";
+import { setAuthToken } from "@/lib/api";
+import { useAppAuth } from "@/contexts/auth-context";
 import { useRole } from "@/hooks/useRole";
 
 interface SettingsContextType {
@@ -23,13 +25,14 @@ const defaultSettings = {
 };
 
 export function SettingsProvider({ children }: { children: React.ReactNode }) {
-    const { isAdmin, isLoaded } = useRole();
+    const { isSignedIn, isLoaded: authLoaded, getToken } = useAppAuth();
+    const { isAdmin, isLoaded: roleLoaded } = useRole();
     const [settings, setSettings] = useState<Record<string, string>>(defaultSettings);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        if (!isLoaded) return;
-        if (!isAdmin) {
+        if (!authLoaded || !roleLoaded) return;
+        if (!isSignedIn || !isAdmin) {
             setLoading(false);
             return;
         }
@@ -37,6 +40,9 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
         let active = true;
         const fetchSettings = async () => {
             try {
+                const token = await getToken();
+                if (!token || !active) return;
+                setAuthToken(token);
                 const data = await getAllSettings(false);
                 if (!active) return;
                 const settingsMap: Record<string, string> = { ...defaultSettings };
@@ -55,7 +61,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
         return () => {
             active = false;
         };
-    }, [isAdmin, isLoaded]);
+    }, [authLoaded, roleLoaded, isSignedIn, isAdmin, getToken]);
 
     const getSetting = (key: string, defaultValue: string = "") => {
         return settings[key] || defaultValue;
