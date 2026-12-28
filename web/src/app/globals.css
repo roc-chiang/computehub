@@ -7,102 +7,104 @@
 
 @layer base {
   :root {
-    /* ===== 新设计系统 - 乳白色系 + 科技蓝紫 ===== */
+    /* ===== Industrial-Editorial Hardware / Ledger Palette ===== */
 
-    /* 背景色 */
-    --background: 30 8% 96%;
-    /* #F5F3EF - 主背景（乳白色） */
-    --background-secondary: 30 12% 90%;
-    /* #EAE5DD - 次级背景 */
+    /* Paper & Recessed Ledger Surfaces */
+    --background: 43 33% 93%;
+    /* #F4F1E8 - Archival paper background */
+    --background-secondary: 43 27% 88%;
+    /* #EAE5D8 - Recessed ledger surface */
 
-    /* 文字色 */
-    --foreground: 220 25% 15%;
-    /* #1F2430 - 主文字（深灰蓝） */
-    --foreground-secondary: 220 9% 46%;
-    /* #6B7280 - 次级文字 */
+    /* Ink & Muted Graphite */
+    --foreground: 144 9% 11%;
+    /* #1A1F1C - Deep charcoal ink */
+    --foreground-secondary: 137 4% 34%;
+    /* #545B56 - Muted graphite */
 
-    /* 品牌色 - 科技蓝紫 */
-    --primary: 274 88% 48%;
-    /* #7C14E3 - 主品牌色 */
-    --primary-foreground: 0 0% 100%;
-    /* 白色文字 */
-    --primary-dark: 274 78% 28%;
-    /* #3B0F70 - 品牌深色 */
-    --primary-light: 280 30% 88%;
-    /* #E2CFEC - 浅品牌色 */
+    /* Primary Brand Ink */
+    --primary: 144 9% 11%;
+    /* #1A1F1C - Deep charcoal ink */
+    --primary-foreground: 43 33% 93%;
+    /* #F4F1E8 - Paper ink inversion */
+    --primary-dark: 150 12% 6%;
+    /* #0E1210 - Deepest ink */
+    --primary-light: 43 27% 88%;
+    /* #EAE5D8 - Ledger tint */
 
-    /* 次级色 */
-    --secondary: 30 12% 90%;
-    /* #EAE5DD - 次级背景 */
-    --secondary-foreground: 220 25% 15%;
-    /* #1F2430 - 深灰蓝 */
+    /* Secondary Surface */
+    --secondary: 43 27% 88%;
+    /* #EAE5D8 - Recessed ledger surface */
+    --secondary-foreground: 144 9% 11%;
+    /* #1A1F1C */
 
-    /* 边框和分割线 */
-    --border: 30 15% 83%;
-    /* #D5D0C6 - 分割线/描边 */
-    --input: 30 15% 83%;
-    /* #D5D0C6 - 输入框边框 */
-    --ring: 274 88% 48%;
-    /* #7C14E3 - 焦点环 */
+    /* Crisp Hairlines & Inputs */
+    --border: 42 18% 77%;
+    /* #CFC8B8 - Crisp hairlines */
+    --input: 42 18% 77%;
+    /* #CFC8B8 */
+    --ring: 144 9% 11%;
+    /* #1A1F1C - Focus ring */
 
-    /* 卡片 */
-    --card: 30 12% 90%;
-    /* #EAE5DD - 卡片背景 */
-    --card-foreground: 220 25% 15%;
-    /* #1F2430 - 卡片文字 */
+    /* Cards & Popovers */
+    --card: 43 27% 88%;
+    /* #EAE5D8 */
+    --card-foreground: 144 9% 11%;
+    /* #1A1F1C */
 
-    /* 弹出层 */
-    --popover: 30 12% 90%;
-    /* #EAE5DD */
-    --popover-foreground: 220 25% 15%;
-    /* #1F2430 */
+    --popover: 43 33% 93%;
+    /* #F4F1E8 */
+    --popover-foreground: 144 9% 11%;
+    /* #1A1F1C */
 
-    /* 静音色 */
-    --muted: 30 12% 90%;
-    /* #EAE5DD */
-    --muted-foreground: 220 9% 46%;
-    /* #6B7280 */
+    /* Muted */
+    --muted: 43 27% 88%;
+    /* #EAE5D8 */
+    --muted-foreground: 137 4% 34%;
+    /* #545B56 */
 
-    /* 强调色 */
-    --accent: 30 12% 90%;
-    /* #EAE5DD */
-    --accent-foreground: 220 25% 15%;
-    /* #1F2430 */
+    /* Accent */
+    --accent: 43 27% 88%;
+    /* #EAE5D8 */
+    --accent-foreground: 144 9% 11%;
+    /* #1A1F1C */
 
-    /* 辅助/强调色 */
-    --accent-warm: 43 82% 76%;
-    /* #F4D58D - 辅助暖色 */
-    --success: 155 51% 48%;
-    /* #3BAF7A - 成功色 */
-    --destructive: 356 98% 38%;
-    /* #BF0603 - 错误/警告色 */
-    --destructive-foreground: 0 0% 100%;
-    /* 白色文字 */
+    /* Surgical Oxide & Status Accents */
+    --accent-oxide: 12 75% 41%;
+    /* #B5381A - Surgical industrial oxide */
+    --accent-warm: 36 52% 52%;
+    /* #C48F45 - Warm brass */
+    --success: 152 44% 34%;
+    /* #317C5A - Industrial green */
+    --destructive: 12 75% 41%;
+    /* #B5381A - Oxide alert */
+    --destructive-foreground: 43 33% 93%;
+    /* #F4F1E8 */
 
-    /* 圆角 */
-    --radius: 0.5rem;
+    /* Sharp mechanical corners */
+    --radius: 0.125rem;
   }
 
   .dark {
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 240 10% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 240 10% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 240 5.9% 10%;
-    --secondary: 240 3.7% 15.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 240 3.7% 15.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 240 4.9% 83.9%;
+    --background: 150 10% 8%;
+    --foreground: 43 24% 92%;
+    --card: 150 9% 11%;
+    --card-foreground: 43 24% 92%;
+    --popover: 150 9% 11%;
+    --popover-foreground: 43 24% 92%;
+    --primary: 43 24% 92%;
+    --primary-foreground: 150 10% 8%;
+    --secondary: 150 7% 16%;
+    --secondary-foreground: 43 24% 92%;
+    --muted: 150 7% 16%;
+    --muted-foreground: 42 8% 64%;
+    --accent: 150 7% 16%;
+    --accent-foreground: 43 24% 92%;
+    --accent-oxide: 12 75% 48%;
+    --destructive: 12 72% 44%;
+    --destructive-foreground: 43 24% 92%;
+    --border: 150 7% 22%;
+    --input: 150 7% 22%;
+    --ring: 43 24% 92%;
   }
 }
 
@@ -238,74 +240,65 @@
   }
 }
 
-/* ===== 首页专用字体工具类 ===== */
+/* ===== Editorial Typography Utilities ===== */
 @layer utilities {
-
-  /* 首页标题 - 桌面端 */
   .homepage-h1 {
-    @apply text-[52px] leading-[1.2] font-bold tracking-tight;
+    @apply font-serif not-italic text-[52px] leading-[1.08] font-normal tracking-tight;
   }
 
   .homepage-h2 {
-    @apply text-[32px] leading-[1.2] font-semibold tracking-tight;
+    @apply font-serif not-italic text-[36px] leading-[1.14] font-normal tracking-tight;
   }
 
   .homepage-h3 {
-    @apply text-[24px] leading-[1.3] font-semibold;
+    @apply font-serif not-italic text-[24px] leading-[1.25] font-normal;
   }
 
   .homepage-h4 {
-    @apply text-[20px] leading-[1.4] font-medium;
+    @apply font-sans not-italic text-[18px] leading-[1.35] font-semibold;
   }
 
-  /* 首页标题 - 移动端 */
   .homepage-h1-mobile {
-    @apply text-[32px] leading-[1.2] font-bold tracking-tight;
+    @apply font-serif not-italic text-[34px] leading-[1.1] font-normal tracking-tight;
   }
 
   .homepage-h2-mobile {
-    @apply text-[24px] leading-[1.3] font-semibold;
+    @apply font-serif not-italic text-[26px] leading-[1.2] font-normal;
   }
 
   .homepage-h3-mobile {
-    @apply text-[20px] leading-[1.3] font-semibold;
+    @apply font-serif not-italic text-[20px] leading-[1.28] font-normal;
   }
 
-  /* 首页正文 */
   .homepage-body {
-    @apply text-[16px] leading-[1.6] max-w-[720px];
+    @apply text-[16px] leading-[1.65] max-w-[720px];
   }
 
   .homepage-small {
-    @apply text-[14px] leading-[1.5];
+    @apply text-[14px] leading-[1.55];
   }
 
-  /* 首页按钮 */
   .homepage-button-primary {
-    @apply text-[16px] leading-[1.2] font-semibold;
+    @apply text-[15px] leading-[1.2] font-medium;
   }
 
   .homepage-button-secondary {
     @apply text-[14px] leading-[1.2] font-medium;
   }
 
-  /* 首页引言/评价 */
   .homepage-quote {
-    @apply text-[16px] leading-[1.6] italic;
+    @apply text-[16px] leading-[1.6];
   }
 
   .homepage-quote-author {
     @apply text-[14px] font-medium;
   }
 
-  /* 首页间距 */
   .homepage-title-spacing {
     @apply mb-3;
-    /* 标题下到正文 12px */
   }
 
   .homepage-section-spacing {
     @apply mb-12 md:mb-16;
-    /* 模块间距 48-64px */
   }
 }

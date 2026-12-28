@@ -45,6 +45,7 @@ const config = {
                 accent: {
                     DEFAULT: "hsl(var(--accent))",
                     foreground: "hsl(var(--accent-foreground))",
+                    oxide: "hsl(var(--accent-oxide))",
                     warm: "hsl(var(--accent-warm))",
                     success: "hsl(var(--success))",
                     error: "hsl(var(--destructive))",
@@ -57,41 +58,46 @@ const config = {
                     DEFAULT: "hsl(var(--card))",
                     foreground: "hsl(var(--card-foreground))",
                 },
-                // 新增：设计系统颜色
+                // Industrial-editorial archival paper & charcoal ink tokens
                 cream: {
-                    50: '#F5F3EF',   // 主背景
-                    100: '#EAE5DD',  // 次级背景
-                    200: '#D5D0C6',  // 分割线
+                    50: '#F4F1E8',   // Archival paper background
+                    100: '#EAE5D8',  // Recessed ledger surface
+                    200: '#CFC8B8',  // Crisp hairlines
                 },
                 brand: {
-                    DEFAULT: '#7C14E3',  // 主品牌色
-                    dark: '#3B0F70',     // 品牌深色
-                    light: '#E2CFEC',    // 浅品牌色
+                    DEFAULT: '#1A1F1C',  // Deep charcoal ink
+                    dark: '#0E1210',     // Deepest ink
+                    light: '#EAE5D8',    // Ledger surface tint
+                },
+                oxide: {
+                    DEFAULT: '#B5381A',  // Surgical industrial oxide accent
+                    dark: '#8F2B13',
+                    light: '#F3DFD9',
                 },
                 text: {
-                    primary: '#1F2430',    // 主文字
-                    secondary: '#6B7280',  // 次级文字
+                    primary: '#1A1F1C',    // Deep charcoal ink
+                    secondary: '#545B56',  // Muted graphite
                 },
             },
             fontFamily: {
-                sans: ['Inter', 'Noto Sans SC', 'SF Pro', 'Roboto', 'sans-serif'],
+                sans: ['var(--font-ibm-plex-sans)', '"IBM Plex Sans"', 'system-ui', 'sans-serif'],
+                serif: ['var(--font-newsreader)', '"Newsreader"', 'Georgia', 'serif'],
+                mono: ['var(--font-ibm-plex-mono)', '"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
             },
             fontSize: {
-                // 首页字号
-                'homepage-h1': ['52px', { lineHeight: '1.2', fontWeight: '700' }],
-                'homepage-h2': ['32px', { lineHeight: '1.2', fontWeight: '600' }],
-                'homepage-h3': ['24px', { lineHeight: '1.3', fontWeight: '600' }],
-                'homepage-h4': ['20px', { lineHeight: '1.4', fontWeight: '500' }],
+                'homepage-h1': ['52px', { lineHeight: '1.1', fontWeight: '400' }],
+                'homepage-h2': ['36px', { lineHeight: '1.15', fontWeight: '400' }],
+                'homepage-h3': ['24px', { lineHeight: '1.25', fontWeight: '500' }],
+                'homepage-h4': ['18px', { lineHeight: '1.35', fontWeight: '500' }],
                 'homepage-body': ['16px', { lineHeight: '1.6', fontWeight: '400' }],
-                // 移动端
-                'homepage-h1-mobile': ['32px', { lineHeight: '1.2', fontWeight: '700' }],
-                'homepage-h2-mobile': ['24px', { lineHeight: '1.3', fontWeight: '600' }],
-                'homepage-h3-mobile': ['20px', { lineHeight: '1.3', fontWeight: '600' }],
+                'homepage-h1-mobile': ['34px', { lineHeight: '1.12', fontWeight: '400' }],
+                'homepage-h2-mobile': ['26px', { lineHeight: '1.2', fontWeight: '400' }],
+                'homepage-h3-mobile': ['20px', { lineHeight: '1.3', fontWeight: '500' }],
             },
             borderRadius: {
                 lg: "var(--radius)",
-                md: "calc(var(--radius) - 2px)",
-                sm: "calc(var(--radius) - 4px)",
+                md: "calc(var(--radius) - 1px)",
+                sm: "0px",
             },
             keyframes: {
                 "accordion-down": {

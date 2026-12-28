@@ -1,9 +1,29 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { IBM_Plex_Mono, IBM_Plex_Sans, Newsreader } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 
-const inter = Inter({ subsets: ["latin"] });
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  style: ["normal"],
+  variable: "--font-newsreader",
+  display: "swap",
+});
+
+const ibmPlexSans = IBM_Plex_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-ibm-plex-sans",
+  display: "swap",
+});
+
+const ibmPlexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-ibm-plex-mono",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://computehub.pardpro.ca"),
@@ -88,8 +108,12 @@ export default async function RootLayout({
   const { authMode, clerkKey } = await getPublicAuthConfig();
 
   const innerContent = (
-    <html lang="en" suppressHydrationWarning>
-      <body className={cn(inter.className, "min-h-screen bg-background font-sans antialiased")}>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={cn(newsreader.variable, ibmPlexSans.variable, ibmPlexMono.variable)}
+    >
+      <body className={cn(ibmPlexSans.className, "min-h-screen bg-background font-sans antialiased text-foreground")}>
         <ErrorBoundary>
           {authMode === "local" ? (
             <LocalAuthProvider>
