@@ -22,6 +22,8 @@ import {
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
+import { useAppAuth } from "@/contexts/auth-context";
+import { setAuthToken } from "@/lib/api";
 import { Loader2, Plus, MessageSquare } from "lucide-react";
 import {
     createTicket,
@@ -52,10 +54,23 @@ export default function MyTicketsPage() {
     const [creating, setCreating] = useState(false);
 
     const { toast } = useToast();
+    const { isLoaded, isSignedIn, getToken } = useAppAuth();
 
     const fetchTickets = useCallback(async () => {
+        if (!isLoaded) return;
+        if (!isSignedIn) {
+            setTickets([]);
+            setLoading(false);
+            return;
+        }
         setLoading(true);
         try {
+            const token = await getToken();
+            if (!token) {
+                setTickets([]);
+                return;
+            }
+            setAuthToken(token);
             const data = await getMyTickets();
             setTickets(data);
         } catch (error) {
@@ -67,7 +82,7 @@ export default function MyTicketsPage() {
         } finally {
             setLoading(false);
         }
-    }, [toast]);
+    }, [isLoaded, isSignedIn, getToken, toast]);
 
     useEffect(() => {
         fetchTickets();
