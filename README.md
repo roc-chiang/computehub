@@ -56,7 +56,7 @@ Run ComputeHub locally with built-in local admin authentication (`AUTH_MODE=loca
 ```bash
 git clone https://github.com/roc-chiang/computehub.git
 cd computehub
-docker compose up --build
+docker compose -f docker-compose.local.yaml up --build
 ```
 
 Then open **http://localhost:3000/login** and sign in with the default local admin credentials:

@@ -150,7 +150,7 @@ export default function DocsPage() {
 cd computehub
 
 # Start API (port 8000), Web UI (port 3000), and PostgreSQL
-AUTH_MODE=local DRY_RUN=true docker compose up -d
+AUTH_MODE=local DRY_RUN=true docker compose -f docker-compose.local.yaml up -d
 
 # Open the dashboard in your browser
 # http://localhost:3000`}

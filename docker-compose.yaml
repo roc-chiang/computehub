@@ -5,20 +5,18 @@ services:
     build:
       context: ./services/control-plane
       dockerfile: Dockerfile
-    ports:
-      - "8000:8000"
     environment:
       - DATABASE_URL=sqlite:///./data/computehub.db
-      # Set AUTH_MODE=local for zero-friction self-hosting (no Clerk account required),
-      # or AUTH_MODE=clerk to use Clerk authentication.
-      - AUTH_MODE=${AUTH_MODE:-local}
+      - AUTH_MODE=${AUTH_MODE:-clerk}
       - LOCAL_ADMIN_EMAIL=${LOCAL_ADMIN_EMAIL:-admin@computehub.local}
-      - LOCAL_ADMIN_PASSWORD=${LOCAL_ADMIN_PASSWORD:-computehub-dev-password}
-      - SECRET_KEY=${SECRET_KEY:-computehub-local-dev-secret-key}
+      - LOCAL_ADMIN_PASSWORD=${LOCAL_ADMIN_PASSWORD:-}
+      - SECRET_KEY=${SECRET_KEY:-}
       - ENVIRONMENT=${ENVIRONMENT:-development}
-      - DRY_RUN=${DRY_RUN:-true}
-      - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-http://localhost:3000}
+      - DRY_RUN=${DRY_RUN:-false}
+      - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-https://computehub.pardpro.ca,http://localhost:3000}
       - CLERK_SECRET_KEY=${CLERK_SECRET_KEY:-}
+      - CLERK_ISSUER_URL=${CLERK_ISSUER_URL:-}
+      - CLERK_AUDIENCE=${CLERK_AUDIENCE:-}
       - ENCRYPTION_KEY=${ENCRYPTION_KEY:-}
       - GUMROAD_PRODUCT_ID=${GUMROAD_PRODUCT_ID:-RRhh2zqH1FQlAGjFjU71Mg==}
     volumes:
@@ -33,17 +31,15 @@ services:
       context: ./web
       dockerfile: Dockerfile
       args:
-        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
-        NEXT_PUBLIC_AUTH_MODE: ${NEXT_PUBLIC_AUTH_MODE:-local}
-        NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:-}
-        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
-    ports:
-      - "3000:3000"
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+        NEXT_PUBLIC_AUTH_MODE: ${NEXT_PUBLIC_AUTH_MODE:-clerk}
+        NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://computehub.pardpro.ca}
     environment:
-      - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-http://localhost:8000}
-      - NEXT_PUBLIC_AUTH_MODE=${NEXT_PUBLIC_AUTH_MODE:-local}
-      - NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:-}
-      - NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+      - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
+      - NEXT_PUBLIC_AUTH_MODE=${NEXT_PUBLIC_AUTH_MODE:-clerk}
+      - NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}
+      - NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL:-https://computehub.pardpro.ca}
       - INTERNAL_API_URL=http://backend:8000
     depends_on:
       - backend
